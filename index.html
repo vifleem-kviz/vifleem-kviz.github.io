@@ -1,0 +1,109 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<title>Звёздный час Вифлеема</title>
+<meta name="claude:search" content="Рождественский командный квиз для подростков: своя игра, угадай мелодию, ребусы, правда или миф, чёрный ящик и финальная ставка. Ведущий открывает ответы и начисляет баллы шести командам. Ночное небо и золотая звезда.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#141b4d;--deep:#0c1030;--gold:#ffcb52;--snow:#f4f1ff;--ok:#2f9e76;--no:#c94b62;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;font:500 clamp(16px,1.6vw,24px)/1.4 Nunito,sans-serif;color:var(--snow);background:radial-gradient(2px 2px at 20px 30px,#fff8,#0000) 0 0/170px 140px,linear-gradient(var(--deep),var(--sky));text-align:center;display:flex;flex-direction:column}
+h1,h2,.big{font-family:'Yeseva One',serif;font-weight:400;line-height:1.2;margin:.4em 0}
+h1{font-size:clamp(40px,7vw,110px);color:var(--gold)}h2{font-size:clamp(24px,3.2vw,48px)}
+.big{font-size:clamp(36px,6vw,90px)}
+button,input{font:800 1em Nunito,sans-serif;border:0;border-radius:10px;padding:.45em .9em;margin:.2em;cursor:pointer;background:#ffffff1f;color:var(--snow)}
+button:focus-visible{outline:3px solid #fff}
+.gold,.on{background:var(--gold);color:var(--deep)}
+.ok{background:var(--ok)}.no{background:var(--no)}
+nav{padding:6px;font-size:.7em}
+main{flex:1;padding:8px 3vw;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.ans{color:var(--gold)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:1200px}
+.board button{margin:0;font-size:1.3em;min-height:2.6em;color:var(--gold)}
+.board b{align-self:end}.board .used{opacity:.2}
+footer{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px}
+footer div{background:var(--deep);border:1px solid #ffffff30;border-radius:10px;padding:2px 6px}
+footer b{color:var(--gold);font-size:1.3em;display:inline-block;min-width:2.6em}
+footer button{font-size:.7em}
+input{width:6em;cursor:text}input.name{width:12em;max-width:36vw}
+.star{font-size:clamp(60px,10vw,150px);color:var(--gold);text-shadow:0 0 40px var(--gold)}
+</style></head><body>
+<nav></nav><main></main><footer></footer>
+<script>
+const N=t=>(S.nm[t]||'Команда '+(t+1)).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=[0,1,2,3,4,5],ORDER=[0,2,4,1,3,5],KEY='vifleem-quiz';
+const fresh=()=>({i:0,aw:{},adj:[0,0,0,0,0,0],used:{},turn:0,bet:[],pen:false,nm:[]});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const cats=['Евангелие от Луки','Ангелы и пастухи','Волхвы и звезда','Имена и события'];
+const Q=[[
+['В каком городе родился Иисус?','В Вифлееме','Лк. 2:4–7'],
+['Как звали мать Иисуса?','Мария','Лк. 1:27–31'],
+['Как звали человека, с которым была обручена Мария?','Иосиф','Лк. 1:27; Мф. 1:18'],
+['Где Мария положила Младенца после рождения?','В ясли','Лк. 2:7']],[
+['Кому ангел возвестил о рождении Спасителя?','Пастухам, стерегшим ночью своё стадо','Лк. 2:8–11'],
+['Как звали ангела, который принёс Марии весть о рождении Иисуса?','Гавриил','Лк. 1:26–31'],
+['Какой знак ангел дал пастухам, чтобы они узнали Младенца?','Младенец в пеленах, лежащий в яслях','Лк. 2:12'],
+['Какие слова произнесло небесное воинство?','«Слава в вышних Богу, и на земле мир, в человеках благоволение!»','Лк. 2:14']],[
+['Что увидели волхвы на востоке?','Звезду','Мф. 2:2'],
+['Как звали царя, который встревожился, услышав о рождении Царя Иудейского?','Ирод','Мф. 2:3'],
+['Какие три дара принесли волхвы Иисусу?','Золото, ладан и смирну','Мф. 2:11'],
+['Куда ушли волхвы после поклонения Младенцу, получив предупреждение во сне?','В свою страну другим путём','Мф. 2:12']],[
+['Какое имя ангел велел дать Сыну Марии?','Иисус','Мф. 1:21; Лк. 1:31'],
+['Как звали римского императора, при котором была объявлена перепись?','Август','Лк. 2:1'],
+['Почему Иосиф отправился из Назарета в Вифлеем?','Для переписи: он был из дома и рода Давидова','Лк. 2:4–5'],
+['В какую страну Иосиф взял Марию и Младенца, спасаясь от Ирода?','В Египет','Мф. 2:13–14']]];
+// мелодии: нота + длительность; заглавная буква = октавой выше
+const M=[
+['«Тихая ночь» (Silent Night)',.5,'g1.5a.5g1e3g1.5a.5g1e3D2D1b3C2C1g3'],
+['«Радуйся, мир» (Joy to the World)',.55,'C1b.75a.25g1.5f.5e1d1c1.5g.5a1.5a.5b1.5b.5C2'],
+['«О, святая ночь» (O Holy Night)',.28,'e3e2e1g5g1g2a1f2a1C6g2e1d2c1e2g1f2d1c6'],
+['«Ангелы, в вышних обителях» (Hark! The Herald Angels Sing)',.5,'d1g1g1.5f#.5g1b1b1a1D1D1D1.5C.5b1a1b2'],
+['Carol of the Bells (Щедрик)',.33,'a#1a.5a#.5g1'.repeat(8)],
+['Jingle Bells («Бубенцы»)',.3,'e1e1e2e1e1e2e1g1c1.5d.5e4f1f1f1.5f.5f1e1e1e.5e.5e1d1d1e1d2g2']];
+const R=[['ТОЗОЛО','ЗОЛОТО'],['НАДАЛ','ЛАДАН'],['РАСНИМ','СМИРНА'],['ХЛОВВЫ','ВОЛХВЫ'],['ЗВДЕЗА','ЗВЕЗДА'],['🏠 + 🍞','ВИФЛЕЕМ: «дом хлеба»'],['🐮🌾 + 👶','ЯСЛИ'],['👼 + 🐑🧑‍🌾 + 🌌','БЛАГАЯ ВЕСТЬ ПАСТУХАМ']];
+const P=[
+['В Библии сказано, что волхвов было ровно трое.',0,'Названы три дара, но число волхвов не указано. Мф. 2:11'],
+['Иисус родился в Вифлееме.',1,'Лк. 2:4–7; Мф. 2:1'],
+['Ангелы возвестили о рождении Иисуса пастухам.',1,'Лк. 2:8–11'],
+['Волхвы принесли золото, ладан и смирну.',1,'Мф. 2:11'],
+['Ирод обрадовался, услышав о рождении Царя Иудейского.',0,'Он встревожился, и весь Иерусалим с ним. Мф. 2:3'],
+['Евангелие говорит, что волхвы пришли к Младенцу в тот же вечер, когда Он родился.',0,'Время их прибытия не указано. Мф. 2:1–11']];
+const slides=[['intro'],['board'],...M.map((_,n)=>['mel',n]),...R.map((_,n)=>['reb',n]),...P.map((_,n)=>['myth',n]),['box'],['final'],['end']];
+const NAV=[['Начало','intro'],['Своя игра','board'],['Мелодия','mel'],['Ребусы','reb'],['Правда или миф','myth'],['Чёрный ящик','box'],['Финал','final'],['Итоги','end']];
+let open=null,show=false,hint=1,ac,tm,left=0;
+const $=s=>document.querySelector(s),B=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const score=(t,skip)=>S.adj[t]+Object.entries(S.aw).reduce((a,[k,v])=>a+(k.split(':')[1]==t&&k.split(':')[0]!=skip?v:0),0);
+const chips=(key,pts,cls='ok')=>'<div>'+T.map(t=>B(N(t)+(pts<0?'':' +'+pts),`give('${key}',${t},${pts})`,S.aw[key+':'+t]===pts?cls:'')).join('')+'</div>';
+function give(k,t,p){const id=k+':'+t,had=S.aw[id]===p;if(k[0]=='q')T.forEach((_,x)=>delete S.aw[k+':'+x]);had?delete S.aw[id]:S.aw[id]=p;draw()}
+function go(i){S.i=Math.max(0,Math.min(slides.length-1,i));open=null;show=false;hint=1;stop();draw()}
+function jump(k){go(slides.findIndex(s=>s[0]==k))}
+function reveal(){show=true;draw()}
+function pick(k){open=k;show=false;draw()}
+function close_(){if(!S.used[open]){S.used[open]=1;S.turn++}open=null;draw()}
+function stop(){if(ac){ac.close();ac=null}}
+function play(n){stop();ac=new(window.AudioContext||webkitAudioContext)();const[,u,str]=M[n];let at=ac.currentTime+.1;const end=at+10;
+for(const[,c,sh,d]of str.matchAll(/([a-gA-G])(#?)([\d.]+)/g)){if(at>=end)break;const midi=60+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[c.toLowerCase()]+(c<'a'?12:0)+(sh?1:0),len=d*u;
+[[1,.25],[2,.06],[3,.02]].forEach(([h,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h*440*2**((midi-69)/12);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+len+.15);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len+.2)});at+=len}}
+function timer(s){clearInterval(tm);left=s;const beep=new(window.AudioContext||webkitAudioContext)();const tick=()=>{$('#clock').textContent=left||'Время!';if(!left--){clearInterval(tm);const o=beep.createOscillator();o.connect(beep.destination);o.start();o.stop(beep.currentTime+.6);o.onended=()=>beep.close()}};tick();tm=setInterval(tick,1000)}
+let armed=0;function reset(el){if(Date.now()-armed>3000){armed=Date.now();el.textContent='Точно стереть баллы?';return}S={...fresh(),nm:S.nm};go(0)}
+const ansBtn=()=>show?'':B('Показать ответ','reveal()','gold');
+const views={
+intro:()=>`<div class="star">✦</div><h1>Звёздный час Вифлеема</h1><p>Добро пожаловать, экспедиции! Впишите названия команд</p>${[0,1,2].map(k=>`<div>Отряд ${k+1} ${[2*k,2*k+1].map(t=>`<input class="name" maxlength="24" aria-label="Команда ${t+1}" placeholder="Команда ${t+1}" value="${S.nm[t]?N(t):''}" oninput="S.nm[${t}]=this.value;save()">`).join('')}</div>`).join('')}${B('Начать игру','go(1)','gold')}`,
+board:()=>{if(open){const[,c,r]=open.split('-'),[q,a,src]=Q[c][r];return`<p>${cats[c]}, ${+r+1}00</p><h2>${q}</h2>${show?`<div class="big ans">${a}</div><p>${src}</p>`:ansBtn()}<p>Кто ответил верно?</p>${chips(open,(+r+1)*100)}${B('Вернуться к табло','close_()','gold')}`}
+return`<h2>Выбирают: ${N(ORDER[S.turn%6])}</h2><div class="board">${cats.map(c=>`<b>${c}</b>`).join('')}${[0,1,2,3].map(r=>cats.map((_,c)=>B((r+1)*100,`pick('q-${c}-${r}')`,S.used[`q-${c}-${r}`]?'used':'')).join('')).join('')}</div><p>Неверно? Право ответа переходит следующей команде.</p>`},
+mel:n=>`<h2>Угадай мелодию ${n+1} из 6</h2><p>Запишите название песни</p><div>${B('▶ Играть',`play(${n})`,'gold')}${B('■ Стоп','stop()')}</div>${show?`<div class="big ans">${M[n][0]}</div>${chips('m'+n,100)}`:ansBtn()}`,
+reb:n=>`<h2>Ребус ${n+1} из 8</h2><p>${n<5?'Переставьте буквы':'Что это значит?'}</p><div class="big">${R[n][0]}</div>${show?`<div class="big ans">${R[n][1]}</div>${chips('r'+n,100)}`:ansBtn()}`,
+myth:n=>`<h2>Правда или миф? ${n+1} из 6</h2><div class="big">${P[n][0]}</div>${show?`<div class="big ans">${P[n][1]?'Правда':'Миф'}</div><p>${P[n][2]}</p>${chips('p'+n,100)}`:ansBtn()}`,
+box:()=>`<h2>Чёрный ящик</h2><div class="star">${show?'🍞':'🎁'}</div>${['Это можно съесть.','Это связано с названием города, куда мы идём.','Название этого города традиционно переводят как «дом хлеба».'].slice(0,hint).map((h,i)=>`<p class="big" style="font-size:1.4em">Подсказка ${i+1}: ${h}</p>`).join('')}
+${show?`<div class="big ans">Хлеб</div><p>«Я есмь хлеб жизни» (Ин. 6:35)</p><p>Отметьте, после какой подсказки команда ответила:</p>${[300,200,100].map(p=>chips('box',p)).join('')}`:`<div>${hint<3?B('Следующая подсказка','hint++;draw()'):''}${B('Открыть ящик','reveal()','gold')}</div>`}`,
+final:()=>`<h2>Финал-ставка</h2><p>Сначала ставки, потом вопрос</p><div>${T.map(t=>`<label>${N(t)} <input type="number" min="0" max="${score(t,'f')}" value="${S.bet[t]??''}" placeholder="0–${score(t,'f')}" onchange="S.bet[${t}]=Math.max(0,Math.min(${score(t,'f')},+this.value||0));this.value=S.bet[${t}];save()"></label>`).join(' ')}</div>
+${open?`<div class="big">Какое имя ангел велел дать Младенцу и почему?</div>${show?`<div class="ans"><h2>Иисус, потому что Он спасёт людей Своих от грехов их (Мф. 1:21)</h2></div><p>Верно ответили:</p><div>${T.map(t=>B(N(t),`give('f',${t},${S.bet[t]||0})`,S.aw['f:'+t]>=0&&S.aw['f:'+t]!=null?'ok':'')).join('')}</div>${S.pen?`<p>Ошиблись:</p><div>${T.map(t=>B(N(t),`give('f',${t},${-(S.bet[t]||0)})`,S.aw['f:'+t]<0?'no':'')).join('')}</div>`:''}`:ansBtn()}`:B('Ставки приняты, открыть вопрос',"pick('f')",'gold')}
+<p>${B('Штраф за ошибку: '+(S.pen?'включён':'выключен'),'S.pen=!S.pen;draw()')}</p>`,
+end:()=>{const u=[0,1,2].map(k=>[k+1,score(2*k)+score(2*k+1)]).sort((a,b)=>b[1]-a[1]),tie=new Set(u.map(x=>x[1])).size<3;return`<h1>Итоги</h1>${u.map(([n,p])=>{const pl=u.findIndex(x=>x[1]==p);return`<div class="big">${['🥇','🥈','🥉'][pl]} Отряд ${n}: ${p}</div><p class="ans">${N(2*n-2)} и ${N(2*n-1)}: +${['6 звёзд','4 звезды','3 звезды'][pl]}</p>`}).join('')}${tie?`<p>Ничья! Дополнительный вопрос: как звали родственницу Марии, которую она посетила после вести ангела?</p>${show?'<h2 class="ans">Елисавета (Лк. 1:36–40). Добавьте +100 кнопкой внизу.</h2>':ansBtn()}`:''}<p>${B('Начать заново','reset(this)')}</p>`}};
+function draw(){const[k,n]=slides[S.i];$('nav').innerHTML=NAV.map(([l,v])=>B(l,`jump('${v}')`,v==k?'on':'')).join('')+B('◀',`go(${S.i-1})`)+B('▶',`go(${S.i+1})`)+B('⏱ 30','timer(30)')+B('⏱ 60','timer(60)')+'<b id="clock" class="ans" style="font-size:2em"></b>';
+$('main').innerHTML=views[k](n);
+$('footer').innerHTML=k=='intro'?'':T.map(t=>`<div>${N(t)} <b>${score(t)}</b>${B('−',`S.adj[${t}]-=100;draw()`)}${B('+',`S.adj[${t}]+=100;draw()`)}</div>`).join('');
+if(left>0)$('#clock').textContent=left+1;save()}
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(['ArrowRight','PageDown'].includes(e.key))go(S.i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(S.i-1)});
+draw();
+</script></body></html>
